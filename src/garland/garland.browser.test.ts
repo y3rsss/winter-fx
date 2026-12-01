@@ -167,7 +167,7 @@ describe("garland", () => {
 	test("keeps its look under the site's own CSS", () => {
 		const siteCss = document.createElement("style");
 		siteCss.textContent =
-			"svg { width: 1em; height: 1em; } path, rect { fill: currentColor; } circle { opacity: 1; }";
+			"svg { width: 1em; height: 1em; stroke: currentColor; stroke-width: 2px; stroke-dasharray: 4; stroke-opacity: 0.3; } path, rect { fill: currentColor; } circle { opacity: 1; }";
 		document.head.append(siteCss);
 		try {
 			stop = garland();
@@ -177,6 +177,10 @@ describe("garland", () => {
 				height: 48,
 			});
 			expect(getComputedStyle(garlandWire()).fill).toBe("none");
+			expect({
+				dashes: getComputedStyle(garlandWire()).strokeDasharray,
+				opacity: getComputedStyle(garlandWire()).strokeOpacity,
+			}).toEqual({ dashes: "none", opacity: "1" });
 			const glow = garlandStrip().querySelector("circle");
 			const cap = garlandStrip().querySelector("rect");
 			if (glow === null || cap === null) {
@@ -184,6 +188,9 @@ describe("garland", () => {
 			}
 			expect(getComputedStyle(glow).opacity).toBe("0.5");
 			expect(getComputedStyle(cap).fill).toBe("rgb(85, 85, 85)");
+			expect(
+				[glow, bulbBody(0), cap].map((shape) => getComputedStyle(shape).stroke),
+			).toEqual(["none", "none", "none"]);
 		} finally {
 			siteCss.remove();
 		}

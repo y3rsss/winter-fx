@@ -383,7 +383,7 @@ describe("frost", () => {
 	test("keeps its look under the site's own CSS", () => {
 		const siteCss = document.createElement("style");
 		siteCss.textContent =
-			"div { position: static; overflow: visible; width: 10px; height: 10px; pointer-events: auto; } svg { width: 1em; height: 1em; pointer-events: auto; } path { fill: currentColor; stroke: black; stroke-width: 5px; opacity: 1; filter: none; pointer-events: auto; }";
+			"div { position: static; overflow: visible; width: 10px; height: 10px; pointer-events: auto; } svg { width: 1em; height: 1em; pointer-events: auto; stroke: black; stroke-width: 5px; stroke-dasharray: 4; stroke-opacity: 0.3; } path { fill: currentColor; stroke: black; stroke-width: 5px; opacity: 1; filter: none; pointer-events: auto; }";
 		document.head.append(siteCss);
 		try {
 			stop = frost();
@@ -408,6 +408,16 @@ describe("frost", () => {
 			expect(getComputedStyle(stems).strokeWidth).toBe("0.8px");
 			expect(getComputedStyle(stems).opacity).toBe("0.8");
 			expect(getComputedStyle(blurred).filter).toContain("url(");
+			for (const path of Object.values(piecePaths("bottom"))) {
+				expect({
+					dashes: getComputedStyle(path).strokeDasharray,
+					opacity: getComputedStyle(path).strokeOpacity,
+				}).toEqual({ dashes: "none", opacity: "1" });
+			}
+			const specks = referenced(
+				getComputedStyle(piecePaths("bottom").grainy).stroke,
+			).querySelector("rect");
+			expect(specks && getComputedStyle(specks).stroke).toBe("none");
 		} finally {
 			siteCss.remove();
 		}

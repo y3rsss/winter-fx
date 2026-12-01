@@ -38,10 +38,13 @@ function createBulb(point: Point, color: string, glowId: string): SVGElement {
 	const body = svgElement("ellipse", { cy: 8, rx: 4, ry: 6 });
 	const cap = svgElement("rect", { x: -2, width: 4, height: 3 });
 	glow.style.fill = color;
+	glow.style.stroke = "none";
 	glow.style.opacity = "0.5";
 	glow.style.filter = `url(#${glowId})`;
 	body.style.fill = color;
+	body.style.stroke = "none";
 	cap.style.fill = CAP_COLOR;
+	cap.style.stroke = "none";
 	bulb.append(glow, body, cap);
 	return bulb;
 }
@@ -86,6 +89,8 @@ export function garland(options?: GarlandOptions): Stop {
 	wire.style.fill = "none";
 	wire.style.stroke = WIRE_COLOR;
 	wire.style.strokeWidth = "1.5";
+	wire.style.strokeDasharray = "none";
+	wire.style.strokeOpacity = "1";
 	const lights = svgElement("g", {});
 	strip.append(defs, wire, lights);
 	layer.append(strip);

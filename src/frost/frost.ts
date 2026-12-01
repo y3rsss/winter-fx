@@ -84,6 +84,8 @@ function createStroke(
 	path.style.stroke = paint;
 	path.style.strokeWidth = String(width);
 	path.style.strokeLinecap = "round";
+	path.style.strokeDasharray = "none";
+	path.style.strokeOpacity = "1";
 	path.style.opacity = String(opacity);
 	path.style.pointerEvents = "none";
 	return path;
@@ -113,6 +115,7 @@ function createGrain(color: string, grainId: string): SVGElement[] {
 	);
 	const specks = svgElement("rect", { width: GRAIN_TILE, height: GRAIN_TILE });
 	specks.style.fill = color;
+	specks.style.stroke = "none";
 	specks.style.filter = `url(#${grainId}-noise)`;
 	const grain = svgElement("pattern", {
 		id: grainId,
