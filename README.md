@@ -2,6 +2,8 @@
 
 Falling snow, a twinkling garland and frost on the screen edges, for any web page. Each effect is one function call, works with any framework, and is 1.5 to 3 kB minified and compressed. No dependencies.
 
+Try every setting on the [demo page](https://y3rsss.github.io/winter-fx/).
+
 ## Install
 
 ```sh
@@ -43,9 +45,9 @@ snow({ color: "#ffffff", amount: 2, speed: 0.5, shape: "crystal", size: 2 });
 | `amount` | `1`                              | a number greater than 0 and at most 3. Multiplies the number of flakes |
 | `speed`  | `1`                              | a number greater than 0 and at most 5. Multiplies the falling speed    |
 | `shape`  | `"dot"`                          | `"dot"` or `"crystal"`                                                 |
-| `size`   | `1`                              | a number greater than 0 and at most 3. Multiplies how wide flakes are  |
+| `size`   | `1`                              | a number greater than 0 and at most 3. Multiplies how big flakes are   |
 
-With `shape: "crystal"`, each flake is a thin six-armed crystal or a small clump, as wide as the dot it replaces, that sways and turns as it falls. Crystals take 2 to 3 times as long to draw as dots, and about 4 times at size 3, where more of them are big enough to show their details.
+With `shape: "crystal"`, each flake is a thin six-armed crystal or a small clump, as wide as the dot it replaces, that sways and turns as it falls. Bigger crystals sway wider. Crystals take 2 to 3 times as long to draw as dots, and about 4 times at size 3, where more of them are big enough to show their details.
 
 ### garland
 
@@ -112,7 +114,7 @@ Sites without a build step can load winter-fx from a CDN:
 
 ```html
 <script type="module">
-  import { snow } from "https://cdn.jsdelivr.net/npm/winter-fx@0.1/+esm";
+  import { snow } from "https://cdn.jsdelivr.net/npm/winter-fx@0.2/+esm";
   snow();
 </script>
 ```
