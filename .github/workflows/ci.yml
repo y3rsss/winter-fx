@@ -34,3 +34,5 @@ jobs:
         run: npm run size
       - name: Package checks
         run: npm run check:package
+      - name: Demo build
+        run: npm run build:demo

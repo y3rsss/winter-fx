@@ -3,177 +3,185 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>winter-fx demo</title>
-		<style>
-			:root {
-				color-scheme: light;
-				--page: light-dark(#f3f5f8, #0f1722);
-				--text: light-dark(#1b2430, #e4e9f0);
-				--muted: light-dark(#4d5968, #a3afbf);
-				--line: light-dark(#d5dbe3, #2a3646);
-				--button: light-dark(#ffffff, #1a2533);
-				--accent: light-dark(#2d5f99, #8bb8eb);
-				font-family: system-ui, sans-serif;
-				line-height: 1.6;
-			}
-			body {
-				margin: 0;
-				background: var(--page);
-				color: var(--text);
-			}
-			header {
-				position: sticky;
-				top: 0;
-				display: flex;
-				flex-wrap: wrap;
-				align-items: center;
-				justify-content: space-between;
-				gap: 12px;
-				padding: 12px 16px;
-				background: var(--page);
-				border-bottom: 1px solid var(--line);
-			}
-			h1 {
-				margin: 0;
-				font-size: 1.25rem;
-			}
-			.controls {
-				display: flex;
-				gap: 8px;
-			}
-			button {
-				min-height: 44px;
-				padding: 8px 14px;
-				border: 1px solid var(--line);
-				border-radius: 8px;
-				background: var(--button);
-				color: var(--text);
-				font: inherit;
-				cursor: pointer;
-			}
-			button[aria-pressed="true"] {
-				border-color: var(--accent);
-				box-shadow: inset 0 0 0 1px var(--accent);
-				color: var(--accent);
-			}
-			main {
-				max-width: 40rem;
-				min-height: 150vh;
-				margin: 0 auto;
-				padding: 24px 16px 96px;
-			}
-			.lead {
-				margin: 0 0 24px;
-				font-size: 1.1rem;
-			}
-			h2 {
-				margin: 0 0 8px;
-				font-size: 1.1rem;
-			}
-			ul {
-				margin: 0;
-				padding-left: 20px;
-				color: var(--muted);
-			}
-			li + li {
-				margin-top: 8px;
-			}
-			section + section {
-				margin-top: 32px;
-			}
-			.try {
-				display: flex;
-				flex-wrap: wrap;
-				align-items: center;
-				gap: 12px;
-				margin-top: 8px;
-				color: var(--text);
-			}
-		</style>
+		<title>winter-fx playground</title>
+		<meta name="description" content="Try winter-fx: falling snow, a twinkling garland and frost on the edges for any web page." />
+		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3v26M4.74 9.5l22.52 13M4.74 22.5l22.52-13' stroke='%232f6fb0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+		<link rel="stylesheet" href="./style.css" />
 	</head>
 	<body>
-		<header>
-			<h1>winter-fx</h1>
-			<div class="controls">
-				<button id="snow" type="button" aria-pressed="false">Snow</button>
-				<button id="garland" type="button" aria-pressed="false">Garland</button>
-				<button id="frost" type="button" aria-pressed="false">Frost</button>
-				<button id="dark" type="button" aria-pressed="false">Dark</button>
+		<!-- @license lucide-static v1.73.0 - ISC -->
+		<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+			<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+			<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+			<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+			<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+			<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+			<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+			<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+		</svg>
+
+		<header class="top" id="page-head">
+			<div class="wrap">
+				<div class="title-row">
+					<h1 class="brand">winter-fx <span class="version" id="version"></span></h1>
+					<div class="actions">
+						<button class="icon-button" id="theme" type="button" aria-label="Dark theme" title="Dark theme"><svg aria-hidden="true"><use href="#i-moon" /></svg></button>
+						<a class="icon-button" href="https://github.com/y3rsss/winter-fx" title="GitHub">
+							<span class="visually-hidden">GitHub</span>
+							<svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+						</a>
+						<a class="icon-button" href="https://www.npmjs.com/package/winter-fx" title="npm">
+							<span class="visually-hidden">npm</span>
+							<svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z" /></svg>
+						</a>
+					</div>
+				</div>
+				<p class="lead">Falling snow, a twinkling garland and frosty edges for any web page.</p>
+				<div class="install">
+					<code id="install">npm install winter-fx</code>
+					<button class="icon-button copy" type="button" data-from="install" aria-label="Copy install command" title="Copy"><svg aria-hidden="true"><use href="#i-copy" /></svg></button>
+				</div>
 			</div>
 		</header>
-		<main>
-			<p class="lead">
-				Winter effects for any website. They sit over the page without getting
-				in the way.
-			</p>
-			<section>
-				<h2>Snow</h2>
-				<ul>
-					<li>
-						Falls as round dots, or as six-armed crystals that sway and turn.
-						<div class="try">
-							<button id="crystals" type="button" aria-pressed="false">
-								Crystals
-							</button>
+
+		<main class="wrap">
+			<p class="hint reduced"><svg aria-hidden="true"><use href="#i-info" /></svg>Your system asks for less motion, so the snow stays hidden and the garland and frost hold still.</p>
+
+			<section class="card" aria-label="Settings">
+				<div class="tabs" role="radiogroup" aria-label="Settings for">
+					<label><input type="radio" name="tab" id="tab-snow" checked /><span>Snow</span></label>
+					<label><input type="radio" name="tab" id="tab-garland" /><span>Garland</span></label>
+					<label><input type="radio" name="tab" id="tab-frost" /><span>Frost</span></label>
+					<label><input type="radio" name="tab" id="tab-page" /><span>Stacking</span></label>
+				</div>
+
+				<div class="panel" id="snow-group">
+					<div class="panel-head">
+						<span id="snow-title">Show snow</span>
+						<button id="snow-switch" class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="snow-title"></button>
+					</div>
+					<div class="row">
+						<span class="field-label" id="snow-shape-label">Shape</span>
+						<div class="segmented" role="radiogroup" aria-labelledby="snow-shape-label">
+							<label><input type="radio" name="snow-shape" value="dot" checked /><span>Dots</span></label>
+							<label><input type="radio" name="snow-shape" value="crystal" /><span>Crystals</span></label>
 						</div>
-					</li>
-					<li>
-						Clicks go through the snow to the page underneath.
-						<div class="try">
-							<button id="sample" type="button">Click me</button>
-							<span id="clicks" aria-live="polite">Clicks: 0</span>
+					</div>
+					<div class="row">
+						<label class="field-label" for="snow-amount">Amount</label>
+						<div class="control">
+							<input id="snow-amount" type="range" min="0.1" max="3" step="0.1" value="1" />
+							<output class="value" for="snow-amount">1</output>
 						</div>
-					</li>
-					<li>
-						Takes any CSS color, including variables and
-						<code>light-dark()</code>, and follows theme changes right away.
-					</li>
-					<li>Draws at the screen's pixel density, up to 2x, so flakes stay sharp.</li>
-					<li>Fills the new shape when the window is resized or a phone is rotated.</li>
-					<li>Stays in place while the page scrolls.</li>
-					<li>
-						Stops when the visitor turns on reduced motion, and comes back when
-						they turn it off.
-					</li>
-					<li>Falls at the same speed on 60 Hz and 120 Hz screens.</li>
-					<li>Fades in when it starts.</li>
-				</ul>
-			</section>
-			<section>
-				<h2>Garland</h2>
-				<ul>
-					<li>Hangs across the top of the page, and the buttons under it still work.</li>
-					<li>
-						Takes any list of CSS colors, including variables, and cycles through
-						them.
-					</li>
-					<li>Each bulb twinkles on its own timing.</li>
-					<li>
-						Stays lit without twinkling when the visitor turns on reduced motion.
-					</li>
-					<li>Rehangs for a new width, and ignores a phone's address bar hiding.</li>
-				</ul>
-			</section>
-			<section>
-				<h2>Frost</h2>
-				<ul>
-					<li>Creeps in from the edges over a few seconds, heaviest at the bottom.</li>
-					<li>Grows a different pattern each time it starts.</li>
-					<li>
-						Takes any CSS color, including variables and
-						<code>light-dark()</code>, and follows theme changes right away.
-					</li>
-					<li>
-						Shows the whole frost at once when the visitor turns on reduced
-						motion.
-					</li>
-					<li>
-						Stays on the edges without redrawing while the window is resized or a
-						phone's address bar slides away.
-					</li>
-				</ul>
+					</div>
+					<div class="row">
+						<label class="field-label" for="snow-speed">Speed</label>
+						<div class="control">
+							<input id="snow-speed" type="range" min="0.1" max="5" step="0.1" value="1" />
+							<output class="value" for="snow-speed">1</output>
+						</div>
+					</div>
+					<div class="row">
+						<label class="field-label" for="snow-size">Size</label>
+						<div class="control">
+							<input id="snow-size" type="range" min="0.1" max="3" step="0.1" value="1" />
+							<output class="value" for="snow-size">1</output>
+						</div>
+					</div>
+					<div class="row" data-color="snow-color" data-light="#7f9cc0" data-dark="#ffffff">
+						<label class="field-label" for="snow-color">Color</label>
+						<div class="control">
+							<input class="swatch" type="color" aria-label="Pick snow color" />
+							<input id="snow-color" class="text-input wide-input" placeholder="Default" spellcheck="false" />
+						</div>
+					</div>
+					<div class="row">
+						<label class="field-label" for="snow-zindex">z-index</label>
+						<input id="snow-zindex" class="text-input number" inputmode="numeric" placeholder="9999" />
+					</div>
+					<p class="error" id="snow-error" role="alert" hidden><svg aria-hidden="true"><use href="#i-alert" /></svg><span></span></p>
+				</div>
+
+				<div class="panel" id="garland-group">
+					<div class="panel-head">
+						<span id="garland-title">Show garland</span>
+						<button id="garland-switch" class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="garland-title"></button>
+					</div>
+					<div class="row top-aligned">
+						<label class="field-label" for="garland-colors">Colors</label>
+						<div>
+							<div class="presets" id="garland-presets"></div>
+							<input id="garland-colors" class="text-input wide-input" placeholder="Default" spellcheck="false" />
+						</div>
+					</div>
+					<div class="row">
+						<label class="field-label" for="garland-zindex">z-index</label>
+						<input id="garland-zindex" class="text-input number" inputmode="numeric" placeholder="9999" />
+					</div>
+					<p class="error" id="garland-error" role="alert" hidden><svg aria-hidden="true"><use href="#i-alert" /></svg><span></span></p>
+				</div>
+
+				<div class="panel" id="frost-group">
+					<div class="panel-head">
+						<span id="frost-title">Show frost</span>
+						<button id="frost-switch" class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="frost-title"></button>
+					</div>
+					<div class="row">
+						<label class="field-label" for="frost-size">Size</label>
+						<div class="control">
+							<input id="frost-size" type="range" min="0.1" max="2" step="0.1" value="1" />
+							<output class="value" for="frost-size">1</output>
+						</div>
+					</div>
+					<div class="row" data-color="frost-color" data-light="#6f93bd" data-dark="#e4efff">
+						<label class="field-label" for="frost-color">Color</label>
+						<div class="control">
+							<input class="swatch" type="color" aria-label="Pick frost color" />
+							<input id="frost-color" class="text-input wide-input" placeholder="Default" spellcheck="false" />
+						</div>
+					</div>
+					<div class="row">
+						<label class="field-label" for="frost-zindex">z-index</label>
+						<input id="frost-zindex" class="text-input number" inputmode="numeric" placeholder="9999" />
+					</div>
+					<p class="error" id="frost-error" role="alert" hidden><svg aria-hidden="true"><use href="#i-alert" /></svg><span></span></p>
+				</div>
+
+				<div class="panel wide-labels" id="page-group">
+					<p class="panel-note">Move this page's header and a modal above or below the effects.</p>
+					<div class="row">
+						<label class="field-label" for="header-zindex">Header z-index</label>
+						<input id="header-zindex" class="text-input number" inputmode="numeric" value="9998" />
+					</div>
+					<div class="row">
+						<label class="field-label" for="modal-zindex">Modal z-index</label>
+						<input id="modal-zindex" class="text-input number" inputmode="numeric" value="10000" />
+					</div>
+					<p class="error" id="page-error" role="alert" hidden><svg aria-hidden="true"><use href="#i-alert" /></svg><span>A z-index must be a whole number.</span></p>
+					<div class="switch-row">
+						<span class="field-label" id="context-label">Modal's parent has its own stacking context</span>
+						<button id="context-switch" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="context-label"></button>
+					</div>
+					<button class="button secondary open-modal" type="button">Open modal</button>
+				</div>
+
+				<div class="code-block">
+					<pre><code id="code"></code></pre>
+					<button class="icon-button copy" type="button" data-from="code" aria-label="Copy code" title="Copy"><svg aria-hidden="true"><use href="#i-copy" /></svg></button>
+				</div>
 			</section>
 		</main>
+
+		<span id="color-probe" hidden></span>
+		<div id="modal-host">
+			<div class="backdrop" id="backdrop" hidden>
+				<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+					<h3 id="dialog-title">A modal</h3>
+					<p id="dialog-note">This modal has z-index 10000.</p>
+					<button class="icon-button" id="close-modal" type="button" aria-label="Close" title="Close"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
+				</div>
+			</div>
+		</div>
 		<script type="module" src="./main.ts"></script>
 	</body>
 </html>
