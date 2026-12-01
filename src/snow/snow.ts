@@ -18,6 +18,7 @@ import {
 	type Flake,
 	flakeCount,
 	LAYERS,
+	type Look,
 	moveFlake,
 	resizeFlakes,
 	SHAPES,
@@ -30,6 +31,7 @@ export interface SnowOptions extends CommonOptions {
 	amount?: number;
 	speed?: number;
 	shape?: Shape;
+	size?: number;
 }
 
 const DEFAULT_LIGHT_COLOR = "#7f9cc0";
@@ -39,6 +41,7 @@ const DETAIL_FROM_DEVICE_PX = 8;
 const FADE_IN_MS = 1000;
 const MAX_AMOUNT = 3;
 const MAX_SPEED = 5;
+const MAX_SIZE = 3;
 
 function getContext2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	const context = canvas.getContext("2d");
@@ -128,6 +131,7 @@ export function snow(options?: SnowOptions): Stop {
 		"amount",
 		"speed",
 		"shape",
+		"size",
 		"zIndex",
 	]);
 
@@ -144,7 +148,9 @@ export function snow(options?: SnowOptions): Stop {
 	);
 	const speed = checkPositive("snow", "speed", settings.speed ?? 1, MAX_SPEED);
 	const shape = checkChoice("snow", "shape", settings.shape ?? "dot", SHAPES);
+	const size = checkPositive("snow", "size", settings.size ?? 1, MAX_SIZE);
 	const zIndex = checkInteger("snow", "zIndex", settings.zIndex ?? 9999);
+	const look: Look = { shape, size };
 
 	const canvas = document.createElement("canvas");
 	const context = getContext2d(canvas);
@@ -159,7 +165,7 @@ export function snow(options?: SnowOptions): Stop {
 	let flakes = createFlakes(
 		flakeCount(bounds, amount),
 		bounds,
-		shape,
+		look,
 		Math.random,
 	);
 	let last: number | undefined;
@@ -175,7 +181,7 @@ export function snow(options?: SnowOptions): Stop {
 		const seconds = elapsedSeconds(last, now);
 		last = now;
 		flakes = flakes.map((flake) =>
-			moveFlake(flake, seconds, speed, bounds, shape, Math.random),
+			moveFlake(flake, seconds, speed, bounds, look, Math.random),
 		);
 
 		if (shape === "dot") {
@@ -210,7 +216,7 @@ export function snow(options?: SnowOptions): Stop {
 		"resize",
 		() => {
 			bounds = fitCanvas(canvas, context);
-			flakes = resizeFlakes(flakes, bounds, amount, shape, Math.random);
+			flakes = resizeFlakes(flakes, bounds, amount, look, Math.random);
 		},
 		{ signal: controller.signal },
 	);

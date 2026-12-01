@@ -224,9 +224,28 @@ describe("snow", () => {
 		);
 		expect(document.querySelector("canvas")).toBeNull();
 	});
-	test("accepts an amount of 3 and a speed of 5", () => {
+	test("rejects a size above 3", () => {
 		expect(() => {
-			stop = snow({ amount: 3, speed: 5 });
+			stop = snow({ size: 3.5 });
+		}).toThrow(
+			new RangeError(
+				'winter-fx: snow() setting "size" must be a number greater than 0 and at most 3, got 3.5',
+			),
+		);
+		expect(document.querySelector("canvas")).toBeNull();
+	});
+	test("rejects a size that isn't a number", () => {
+		expect(() => {
+			stop = snow({ size: "2" as never });
+		}).toThrow(
+			new TypeError(
+				'winter-fx: snow() setting "size" must be a number, got "2"',
+			),
+		);
+	});
+	test("accepts an amount of 3, a speed of 5 and a size of 3", () => {
+		expect(() => {
+			stop = snow({ amount: 3, speed: 5, size: 3 });
 		}).not.toThrow();
 	});
 	test("rejects a shape it doesn't have", () => {
@@ -465,6 +484,19 @@ describe("snow", () => {
 		expect(arc).toHaveBeenCalled();
 		expect(stroke).not.toHaveBeenCalled();
 	});
+	test.each([
+		{ size: 1, radius: 2 },
+		{ size: 2.5, radius: 5 },
+	])("draws dots with radius $radius at size $size", ({ size, radius }) => {
+		sameFlakesEverywhere();
+		const arc = vi.spyOn(CanvasRenderingContext2D.prototype, "arc");
+		const runFrame = controlFrames();
+		stop = snow({ size });
+		runFrame(0);
+		expect(new Set(arc.mock.calls.map((call) => call[2]))).toEqual(
+			new Set([radius]),
+		);
+	});
 
 	describe("with crystals", () => {
 		test("draws them in the default color", async () => {
@@ -472,33 +504,37 @@ describe("snow", () => {
 			await waitForSnow();
 			expectAverageColor(snowCanvas(), [127, 156, 192]);
 		});
-		test("strokes them once a layer, back to front, with each layer's see-through, line width and round ends", () => {
-			vi.stubGlobal("devicePixelRatio", 2);
-			const arc = vi.spyOn(CanvasRenderingContext2D.prototype, "arc");
-			const strokes: object[] = [];
-			vi.spyOn(CanvasRenderingContext2D.prototype, "stroke").mockImplementation(
-				function (this: CanvasRenderingContext2D) {
+		test.each([1, 3])(
+			"strokes them once a layer, back to front, with each layer's see-through, line width and round ends at size %d",
+			(size) => {
+				vi.stubGlobal("devicePixelRatio", 2);
+				const arc = vi.spyOn(CanvasRenderingContext2D.prototype, "arc");
+				const strokes: object[] = [];
+				vi.spyOn(
+					CanvasRenderingContext2D.prototype,
+					"stroke",
+				).mockImplementation(function (this: CanvasRenderingContext2D) {
 					strokes.push({
 						opacity: this.globalAlpha,
 						lineWidth: this.lineWidth,
 						lineCap: this.lineCap,
 					});
-				},
-			);
-			const runFrame = controlFrames();
-			stop = snow({ shape: "crystal" });
-			runFrame(0);
-			expect(arc).not.toHaveBeenCalled();
-			expect(strokes).toEqual([
-				{ opacity: expect.closeTo(0.4), lineWidth: 0.75, lineCap: "round" },
-				{
-					opacity: expect.closeTo(0.7),
-					lineWidth: expect.closeTo(0.85),
-					lineCap: "round",
-				},
-				{ opacity: expect.closeTo(0.95), lineWidth: 1, lineCap: "round" },
-			]);
-		});
+				});
+				const runFrame = controlFrames();
+				stop = snow({ shape: "crystal", size });
+				runFrame(0);
+				expect(arc).not.toHaveBeenCalled();
+				expect(strokes).toEqual([
+					{ opacity: expect.closeTo(0.4), lineWidth: 0.75, lineCap: "round" },
+					{
+						opacity: expect.closeTo(0.7),
+						lineWidth: expect.closeTo(0.85),
+						lineCap: "round",
+					},
+					{ opacity: expect.closeTo(0.95), lineWidth: 1, lineCap: "round" },
+				]);
+			},
+		);
 		test("draws each crystal once a frame, with its details only from 8 screen pixels across", () => {
 			sameFlakesEverywhere();
 			const runFrame = controlFrames();

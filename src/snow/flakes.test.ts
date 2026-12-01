@@ -8,6 +8,7 @@ import {
 	type Flake,
 	FRONT,
 	flakeCount,
+	type Look,
 	MIDDLE,
 	moveFlake,
 	resizeFlakes,
@@ -15,6 +16,8 @@ import {
 } from "./flakes.ts";
 
 const bounds = { width: 1000, height: 800 };
+const DOTS: Look = { shape: "dot", size: 1 };
+const CRYSTALS: Look = { shape: "crystal", size: 1 };
 const base: Flake = {
 	x: 0,
 	y: 0,
@@ -42,7 +45,7 @@ describe("flakeCount", () => {
 
 describe("createFlake", () => {
 	test("makes a back flake at the top left when random gives 0", () => {
-		expect(createFlake(bounds, "dot", () => 0)).toEqual({
+		expect(createFlake(bounds, DOTS, () => 0)).toEqual({
 			x: 0,
 			y: 0,
 			radius: 1,
@@ -53,7 +56,7 @@ describe("createFlake", () => {
 		});
 	});
 	test("makes a front flake when random gives 0.99", () => {
-		const flake = createFlake(bounds, "dot", () => 0.99);
+		const flake = createFlake(bounds, DOTS, () => 0.99);
 		expect(flake.layer).toBe(FRONT);
 		expect(flake.radius).toBeCloseTo(3.985);
 		expect(flake.x).toBe(990);
@@ -65,10 +68,10 @@ describe("createFlake", () => {
 		{ pick: 0.79, name: "middle", layer: MIDDLE },
 		{ pick: 0.8, name: "front", layer: FRONT },
 	])("random $pick gives a $name flake", ({ pick, layer }) => {
-		expect(createFlake(bounds, "dot", () => pick).layer).toBe(layer);
+		expect(createFlake(bounds, DOTS, () => pick).layer).toBe(layer);
 	});
 	test("makes a crystal flake when the shape is crystal", () => {
-		expect(createFlake(bounds, "crystal", () => 0)).toEqual({
+		expect(createFlake(bounds, CRYSTALS, () => 0)).toEqual({
 			x: 0,
 			y: 0,
 			radius: 1,
@@ -80,31 +83,59 @@ describe("createFlake", () => {
 		});
 	});
 	test("sways a crystal 1.25 to 2.5 radians a second", () => {
-		expect(createFlake(bounds, "crystal", () => 0.99).swaySpeed).toBeCloseTo(
+		expect(createFlake(bounds, CRYSTALS, () => 0.99).swaySpeed).toBeCloseTo(
 			2.4875,
 		);
 	});
 	test("sizes the crystal by its flake", () => {
-		const flake = createFlake(bounds, "crystal", () => 0.99);
+		const flake = createFlake(bounds, CRYSTALS, () => 0.99);
+		expect(flake.crystal).toEqual(createCrystal(flake.radius, () => 0.99));
+	});
+	test("makes the flake twice as wide at size 2", () => {
+		expect(createFlake(bounds, { shape: "dot", size: 2 }, () => 0).radius).toBe(
+			2,
+		);
+		expect(
+			createFlake(bounds, { shape: "dot", size: 2 }, () => 0.99).radius,
+		).toBeCloseTo(7.97);
+	});
+	test("changes only the width with the size", () => {
+		const flake = createFlake(bounds, DOTS, () => 0.99);
+		expect(createFlake(bounds, { shape: "dot", size: 3 }, () => 0.99)).toEqual({
+			...flake,
+			radius: expect.closeTo(flake.radius * 3),
+		});
+	});
+	test("sizes the crystal by its bigger flake", () => {
+		const flake = createFlake(
+			bounds,
+			{ shape: "crystal", size: 2 },
+			() => 0.99,
+		);
+		expect(flake.radius).toBeCloseTo(7.97);
 		expect(flake.crystal).toEqual(createCrystal(flake.radius, () => 0.99));
 	});
 });
 
 describe("createFlakes", () => {
 	test("makes no flakes for count 0", () => {
-		expect(createFlakes(0, bounds, "dot", () => 0)).toEqual([]);
+		expect(createFlakes(0, bounds, DOTS, () => 0)).toEqual([]);
 	});
 	test("makes count flakes", () => {
-		const flake = createFlake(bounds, "dot", () => 0);
-		expect(createFlakes(3, bounds, "dot", () => 0)).toEqual([
+		const flake = createFlake(bounds, DOTS, () => 0);
+		expect(createFlakes(3, bounds, DOTS, () => 0)).toEqual([
 			flake,
 			flake,
 			flake,
 		]);
 	});
 	test("makes them in the shape it was given", () => {
-		const flake = createFlake(bounds, "crystal", () => 0);
-		expect(createFlakes(2, bounds, "crystal", () => 0)).toEqual([flake, flake]);
+		const flake = createFlake(bounds, CRYSTALS, () => 0);
+		expect(createFlakes(2, bounds, CRYSTALS, () => 0)).toEqual([flake, flake]);
+	});
+	test("makes them at the size it was given", () => {
+		const look: Look = { shape: "dot", size: 2 };
+		expect(createFlakes(2, bounds, look, () => 0)[1]?.radius).toBe(2);
 	});
 });
 
@@ -139,7 +170,7 @@ describe("elapsedSeconds", () => {
 describe("moveFlake", () => {
 	test("falls by its speed times the seconds", () => {
 		expect(
-			moveFlake({ ...base, y: 100 }, 0.5, 1, bounds, "dot", () => 0.5),
+			moveFlake({ ...base, y: 100 }, 0.5, 1, bounds, DOTS, () => 0.5),
 		).toEqual({
 			...base,
 			y: 125,
@@ -148,7 +179,7 @@ describe("moveFlake", () => {
 	});
 	test("falls twice as fast with speedFactor 2", () => {
 		expect(
-			moveFlake({ ...base, y: 100 }, 0.5, 2, bounds, "dot", () => 0.5),
+			moveFlake({ ...base, y: 100 }, 0.5, 2, bounds, DOTS, () => 0.5),
 		).toEqual({
 			...base,
 			y: 150,
@@ -161,7 +192,7 @@ describe("moveFlake", () => {
 			0.5,
 			1,
 			bounds,
-			"dot",
+			DOTS,
 			() => 0.5,
 		);
 		expect(moved.y).toBe(-2);
@@ -169,7 +200,7 @@ describe("moveFlake", () => {
 	});
 	test("keeps a crystal while it falls", () => {
 		const flake = { ...base, y: 100, crystal: createCrystal(2, () => 0) };
-		expect(moveFlake(flake, 0.5, 1, bounds, "crystal", () => 0.5)).toEqual({
+		expect(moveFlake(flake, 0.5, 1, bounds, CRYSTALS, () => 0.5)).toEqual({
 			...flake,
 			y: 125,
 			phase: 0.5,
@@ -181,10 +212,22 @@ describe("moveFlake", () => {
 			0.5,
 			1,
 			bounds,
-			"crystal",
+			CRYSTALS,
 			() => 0.5,
 		);
 		expect(moved.crystal).toEqual(createCrystal(moved.radius, () => 0.5));
+	});
+	test("comes back at its size, just above the top", () => {
+		const moved = moveFlake(
+			{ ...base, y: 805 },
+			0.5,
+			1,
+			bounds,
+			{ shape: "dot", size: 2 },
+			() => 0.5,
+		);
+		expect(moved.radius).toBe(4);
+		expect(moved.y).toBe(-4);
 	});
 });
 
@@ -196,7 +239,7 @@ describe("resizeFlakes", () => {
 			{ ...base, x: 3 },
 		];
 		expect(
-			resizeFlakes(flakes, { width: 100, height: 106 }, 1, "dot", () => 0.5),
+			resizeFlakes(flakes, { width: 100, height: 106 }, 1, DOTS, () => 0.5),
 		).toEqual([
 			{ ...base, x: 1 },
 			{ ...base, x: 2 },
@@ -204,7 +247,7 @@ describe("resizeFlakes", () => {
 	});
 	test("adds flakes when the screen gets bigger", () => {
 		expect(
-			resizeFlakes([], { width: 1920, height: 1080 }, 1, "dot", Math.random)
+			resizeFlakes([], { width: 1920, height: 1080 }, 1, DOTS, Math.random)
 				.length,
 		).toBe(391);
 	});
@@ -216,7 +259,7 @@ describe("resizeFlakes", () => {
 			],
 			bounds,
 			1,
-			"dot",
+			DOTS,
 			() => 0.5,
 		);
 		expect(resized.slice(0, 2)).toEqual([
@@ -229,13 +272,23 @@ describe("resizeFlakes", () => {
 			[{ ...base, x: 1000 }],
 			bounds,
 			1,
-			"dot",
+			DOTS,
 			() => 0.5,
 		);
 		expect(resized[0]?.x).toBe(500);
 	});
 	test("adds new flakes in the shape it was given", () => {
-		const resized = resizeFlakes([], bounds, 1, "crystal", () => 0.5);
+		const resized = resizeFlakes([], bounds, 1, CRYSTALS, () => 0.5);
 		expect(resized[0]?.crystal).toBeDefined();
+	});
+	test("adds new flakes at the size it was given", () => {
+		const resized = resizeFlakes(
+			[],
+			bounds,
+			1,
+			{ shape: "dot", size: 2 },
+			() => 0.5,
+		);
+		expect(resized[0]?.radius).toBe(4);
 	});
 });

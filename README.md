@@ -34,7 +34,7 @@ All settings are optional. Every effect also takes `zIndex`, any integer, which 
 Snowflakes falling over the page, in three depth layers.
 
 ```js
-snow({ color: "#ffffff", amount: 2, speed: 0.5, shape: "crystal" });
+snow({ color: "#ffffff", amount: 2, speed: 0.5, shape: "crystal", size: 2 });
 ```
 
 | Setting  | Default                          | Valid values                                                           |
@@ -43,8 +43,9 @@ snow({ color: "#ffffff", amount: 2, speed: 0.5, shape: "crystal" });
 | `amount` | `1`                              | a number greater than 0 and at most 3. Multiplies the number of flakes |
 | `speed`  | `1`                              | a number greater than 0 and at most 5. Multiplies the falling speed    |
 | `shape`  | `"dot"`                          | `"dot"` or `"crystal"`                                                 |
+| `size`   | `1`                              | a number greater than 0 and at most 3. Multiplies how wide flakes are  |
 
-With `shape: "crystal"`, each flake is a thin six-armed crystal or a small clump, as wide as the dot it replaces, that sways and turns as it falls. Crystals take 2 to 3 times as long to draw as dots.
+With `shape: "crystal"`, each flake is a thin six-armed crystal or a small clump, as wide as the dot it replaces, that sways and turns as it falls. Crystals take 2 to 3 times as long to draw as dots, and about 4 times at size 3, where more of them are big enough to show their details.
 
 ### garland
 

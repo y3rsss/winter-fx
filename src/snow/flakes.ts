@@ -4,6 +4,11 @@ import { type Crystal, createCrystal } from "./crystals.ts";
 export const SHAPES = ["dot", "crystal"] as const;
 export type Shape = (typeof SHAPES)[number];
 
+export interface Look {
+	readonly shape: Shape;
+	readonly size: number;
+}
+
 export interface Bounds {
 	width: number;
 	height: number;
@@ -73,22 +78,18 @@ function pickLayer(pick: number): Layer {
 const MIN_CRYSTAL_SWAY_SPEED = 1.25;
 const MAX_CRYSTAL_SWAY_SPEED = 2.5;
 
-export function createFlake(
-	bounds: Bounds,
-	shape: Shape,
-	random: Random,
-): Flake {
+export function createFlake(bounds: Bounds, look: Look, random: Random): Flake {
 	const layer = pickLayer(random());
 	const flake: Flake = {
 		x: random() * bounds.width,
 		y: random() * bounds.height,
-		radius: between(random, layer.minRadius, layer.maxRadius),
+		radius: between(random, layer.minRadius, layer.maxRadius) * look.size,
 		speed: between(random, layer.minSpeed, layer.maxSpeed),
 		layer,
 		phase: random() * 2 * Math.PI,
 		swaySpeed: 0.5 + random(),
 	};
-	if (shape === "dot") {
+	if (look.shape === "dot") {
 		return flake;
 	}
 	return {
@@ -101,12 +102,10 @@ export function createFlake(
 export function createFlakes(
 	count: number,
 	bounds: Bounds,
-	shape: Shape,
+	look: Look,
 	random: Random,
 ): Flake[] {
-	return Array.from({ length: count }, () =>
-		createFlake(bounds, shape, random),
-	);
+	return Array.from({ length: count }, () => createFlake(bounds, look, random));
 }
 
 const SWAY_PX = 8;
@@ -130,13 +129,13 @@ export function moveFlake(
 	seconds: number,
 	speedFactor: number,
 	bounds: Bounds,
-	shape: Shape,
+	look: Look,
 	random: Random,
 ): Flake {
 	const newY = flake.y + speedFactor * seconds * flake.speed;
 
 	if (newY - flake.radius > bounds.height) {
-		const fresh = createFlake(bounds, shape, random);
+		const fresh = createFlake(bounds, look, random);
 		return { ...fresh, y: -fresh.radius };
 	}
 	return { ...flake, y: newY, phase: flake.phase + flake.swaySpeed * seconds };
@@ -146,7 +145,7 @@ export function resizeFlakes(
 	flakes: Flake[],
 	bounds: Bounds,
 	amount: number,
-	shape: Shape,
+	look: Look,
 	random: Random,
 ): Flake[] {
 	const count = flakeCount(bounds, amount);
@@ -160,7 +159,7 @@ export function resizeFlakes(
 	const newFlakes = createFlakes(
 		count - keptFlakes.length,
 		bounds,
-		shape,
+		look,
 		random,
 	);
 	return [...keptFlakes, ...newFlakes];
