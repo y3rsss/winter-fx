@@ -1,19 +1,41 @@
-name: Demo
+name: Release
 
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: release
   cancel-in-progress: false
 
 jobs:
-  build:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Install
+        run: npm ci
+      - name: Publish
+        run: npm publish
+
+  demo:
+    needs: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -21,7 +43,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-          cache: npm
+          package-manager-cache: false
       - name: Install
         run: npm ci
       - name: Build
@@ -31,7 +53,7 @@ jobs:
           path: demo/dist
 
   deploy:
-    needs: build
+    needs: demo
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
