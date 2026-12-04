@@ -649,7 +649,7 @@ describe("frost", () => {
 			stop = frost();
 			useScreen(844, 390);
 			await resizeTo(844, 390);
-			expectDrawn(edgesFor(844, 390));
+			await vi.waitFor(() => expectDrawn(edgesFor(844, 390)));
 		});
 		test("draws for the window turned sideways when the screen size stays upright", async () => {
 			await resizeTo(844, 390);
@@ -662,7 +662,7 @@ describe("frost", () => {
 			vi.spyOn(Math, "random").mockReturnValueOnce(SEED_PICK);
 			stop = frost();
 			await resizeTo(1200, 900);
-			expectDrawn(edgesFor(1200, 900));
+			await vi.waitFor(() => expectDrawn(edgesFor(1200, 900)));
 		});
 		test("redraws the same crystals when the window grows past the screen", async () => {
 			useScreen(1000, 700);
@@ -670,7 +670,7 @@ describe("frost", () => {
 			vi.spyOn(Math, "random").mockReturnValueOnce(SEED_PICK);
 			stop = frost();
 			await resizeTo(1200, 800);
-			expectDrawn(edgesFor(1200, 800));
+			await vi.waitFor(() => expectDrawn(edgesFor(1200, 800)));
 		});
 		test("doesn't start the growth again", async () => {
 			useScreen(1000, 700);
@@ -679,7 +679,7 @@ describe("frost", () => {
 			const animate = vi.spyOn(Element.prototype, "animate");
 			const draw = vi.spyOn(piecePaths("top").stems, "setAttribute");
 			await resizeTo(1200, 800);
-			expect(draw).toHaveBeenCalled();
+			await vi.waitFor(() => expect(draw).toHaveBeenCalled());
 			expect(animate).not.toHaveBeenCalled();
 		});
 		test("stops watching the size once stopped", async () => {
